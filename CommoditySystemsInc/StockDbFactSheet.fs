@@ -1,161 +1,116 @@
 ﻿namespace CommoditySystemsInc
 
-open System
-open System.IO
-open System.Text
-open FParsec
+module FactSheet =
 
-[<Struct>]
-type HeaderRecord =
-    { VersionNumber: uint16
-      RecordLength: uint16 }
-
-type FreeFlag =
-    | Free
-    | Inactive
-    | Active
-
-type Currency = string
-type SectorCode = string
-type IndustryCode = string
-type Exchange = string
-type CVF = string
-type StrikeDivide = char
-
-type ConversionFactor =
-    { CVF: CVF
-      SwitchDate: DateOnly option (* TODO: Is this optional? *)
-      PreSwitchCVF: CVF }
-
-type SymbolMaster =
-    { OldSymbol: string
-      Name: string
-      Unused: string
-      Symbol: string
-      SectorCode: SectorCode
-      IndustryCode: IndustryCode
-      Exchange: Exchange }
-
-type Quarterly<'u> =
-    { OneQuarterAgo: 'u
-      TwoQuartersAgo: 'u
-      ThreeQuartersAgo: 'u
-      FourQuartersAgo: 'u }
-
-type QuarterlyFundamental =
-    { EarningsPerShare: Quarterly<float32 option> }
-
-type BasicFundamental =
-    { EarningsPerShare: float32 option
-      PercentageOfSharesHeldByInstitutions: float32 option
-      StockBeta: float32 option
-      DividendYield: float32 option
-      PriceEarningsRatio: float32 option }
-
-type FiveYearFundamental =
-    { RevenueGrowth: float32 option
-      PEAverage: float32 option
-      DividendGrowth: float32 option
-      IncomeGrowth: float32 option
-      EarningsPerShare: float32 option }
-
-type AnnualFundamental =
-    { EarningsPerShare: float32 option
-      NetIncome: float32 option
-      OperatingRevenue: float32 option }
-
-type StudyFundamental =
-    { TenDayBreakout: float32 option
-      BollingerBands: float32 option }
-
-(* TODO: Tighten this up, make it optional *)
-type FundamentalData =
-    { Basic: BasicFundamental
-      Quarterly: QuarterlyFundamental
-      Annual: AnnualFundamental
-      FiveYear: FiveYearFundamental
-      Study: StudyFundamental }
-
-type StockOption =
-    { CVF: CVF option
-      StrikeDivide: StrikeDivide option
-      StartDate: DateOnly option }
-
-type Stock =
-    { CsiNum: uint32
-      SymbolMaster: SymbolMaster
-      Currency: Currency
-      ConversionFactor: ConversionFactor
-      StockOption: StockOption option
-      FundamentalData: FundamentalData option
-      OutstandingShares: uint32 option
-      NumberOfInstitutionalShareHolders: uint32 option }
-
-and AnyStock =
-    { Stock: Stock
-      StartDate: DateOnly option
-      StopDate: DateOnly option
-      Reserved: char array option }
-
-type CorruptRecord = char array
-
-type StockSymbolRecord =
-    | Active of AnyStock
-    | Inactive of AnyStock
-    | Free of AnyStock option
-    | Corrupt of CorruptRecord
-
-type FactSheet =
-    { HeaderRecord: HeaderRecord
-      StockSymbolRecords: StockSymbolRecord list }
-
-module Binary =
-    let inline b (c: char) = int c &&& 0xFF
-    let inline bu (c: char) = uint32 (int c &&& 0xFF)
-
-    let inline anyCharRaw<'u> : Parser<char, 'u> =
-        fun stream ->
-            if stream.IsEndOfStream then
-                Reply(Error, expectedString "any char")
-            else
-                Reply(stream.Read())
-
-    let inline pint16le<'u> : Parser<int16, 'u> =
-        pipe2 anyCharRaw anyCharRaw (fun c0 c1 -> int16 (b c0 ||| (b c1 <<< 8)))
-
-    let inline puint16le<'u> : Parser<uint16, 'u> =
-        pipe2 anyCharRaw anyCharRaw (fun c0 c1 -> uint16 (b c0 ||| (b c1 <<< 8)))
-
-    let inline pint32le<'u> : Parser<int32, 'u> =
-        pipe4 anyCharRaw anyCharRaw anyCharRaw anyCharRaw (fun c0 c1 c2 c3 ->
-            (b c0) ||| (b c1 <<< 8) ||| (b c2 <<< 16) ||| (b c3 <<< 24))
-
-    let inline puint32le<'u> : Parser<uint32, 'u> =
-        pipe4 anyCharRaw anyCharRaw anyCharRaw anyCharRaw (fun c0 c1 c2 c3 ->
-            (bu c0) ||| (bu c1 <<< 8) ||| (bu c2 <<< 16) ||| (bu c3 <<< 24))
-
-    let private fourSpacesAsInt32 =
-        let sp = int ' ' &&& 0xFF
-
-        sp ||| (sp <<< 8) ||| (sp <<< 16) ||| (sp <<< 24)
-
-    let private fourSpacesAsUInt32 = fourSpacesAsInt32 |> uint32
-
-    let poptuint32le<'u> : Parser<uint32 option, 'u> =
-        puint32le |>> (fun f -> if f = fourSpacesAsUInt32 then None else Some f)
-
-    let private fourSpacesAsFloat32 =
-        fourSpacesAsInt32 |> BitConverter.Int32BitsToSingle
-
-    let inline pfloat32le<'u> : Parser<float32, 'u> =
-        pint32le |>> BitConverter.Int32BitsToSingle
-
-    let poptfloat32le<'u> : Parser<float32 option, 'u> =
-        pfloat32le |>> (fun f -> if f = fourSpacesAsFloat32 then None else Some f)
-
-
-module FactSheetParser =
+    open System
+    open System.IO
+    open System.Text
+    open FParsec
     open Binary
+
+    [<Struct>]
+    type HeaderRecord =
+        { VersionNumber: uint16
+          RecordLength: uint16 }
+
+    type FreeFlag =
+        | Free
+        | Inactive
+        | Active
+
+    type Currency = string
+    type SectorCode = string
+    type IndustryCode = string
+    type Exchange = string
+    type CVF = string
+    type StrikeDivide = char
+
+    type ConversionFactor =
+        { CVF: CVF
+          SwitchDate: DateOnly option (* TODO: Is this optional? *)
+          PreSwitchCVF: CVF }
+
+    type SymbolMaster =
+        { OldSymbol: string
+          Name: string
+          Unused: string
+          Symbol: string
+          SectorCode: SectorCode
+          IndustryCode: IndustryCode
+          Exchange: Exchange }
+
+    type Quarterly<'u> =
+        { OneQuarterAgo: 'u
+          TwoQuartersAgo: 'u
+          ThreeQuartersAgo: 'u
+          FourQuartersAgo: 'u }
+
+    type QuarterlyFundamental =
+        { EarningsPerShare: Quarterly<float32 option> }
+
+    type BasicFundamental =
+        { EarningsPerShare: float32 option
+          PercentageOfSharesHeldByInstitutions: float32 option
+          StockBeta: float32 option
+          DividendYield: float32 option
+          PriceEarningsRatio: float32 option }
+
+    type FiveYearFundamental =
+        { RevenueGrowth: float32 option
+          PEAverage: float32 option
+          DividendGrowth: float32 option
+          IncomeGrowth: float32 option
+          EarningsPerShare: float32 option }
+
+    type AnnualFundamental =
+        { EarningsPerShare: float32 option
+          NetIncome: float32 option
+          OperatingRevenue: float32 option }
+
+    type StudyFundamental =
+        { TenDayBreakout: float32 option
+          BollingerBands: float32 option }
+
+    (* TODO: Tighten this up, make it optional *)
+    type FundamentalData =
+        { Basic: BasicFundamental
+          Quarterly: QuarterlyFundamental
+          Annual: AnnualFundamental
+          FiveYear: FiveYearFundamental
+          Study: StudyFundamental }
+
+    type StockOption =
+        { CVF: CVF option
+          StrikeDivide: StrikeDivide option
+          StartDate: DateOnly option }
+
+    type Stock =
+        { CsiNum: uint32
+          SymbolMaster: SymbolMaster
+          Currency: Currency
+          ConversionFactor: ConversionFactor
+          StockOption: StockOption option
+          FundamentalData: FundamentalData option
+          OutstandingShares: uint32 option
+          NumberOfInstitutionalShareHolders: uint32 option }
+
+    and AnyStock =
+        { Stock: Stock
+          StartDate: DateOnly option
+          StopDate: DateOnly option
+          Reserved: char array option }
+
+    type CorruptRecord = char array
+
+    type StockSymbolRecord =
+        | Active of AnyStock
+        | Inactive of AnyStock
+        | Free of AnyStock option
+        | Corrupt of CorruptRecord
+
+    type FactSheet =
+        { HeaderRecord: HeaderRecord
+          StockSymbolRecords: StockSymbolRecord list }
 
     let pspace<'u> : Parser<char, 'u> = pchar '\x20'
 
