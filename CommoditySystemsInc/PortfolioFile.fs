@@ -1127,7 +1127,7 @@ module PortfolioFile =
 
         type PutCallRatioDocument =
             {
-                Document: Document                
+                Document: Document
                 /// True to include the Cash contract as part of the group.
                 IncludeCash: bool
                 /// A string of 12 characters see 4.1.2.8 Prop: ValidMonths for details.
@@ -1144,7 +1144,7 @@ module PortfolioFile =
 
         type PerpetualDocument =
             {
-                Document: Document                
+                Document: Document
                 /// A string of 12 characters see 4.1.2.8 Prop: ValidMonths for details.
                 ValidMonths: DerivativeDocument.ValidMonths
                 /// Forward time perspectiveForward time perspective
@@ -1183,7 +1183,7 @@ module PortfolioFile =
 
         type BackAdjustDocument =
             {
-                Document: Document                
+                Document: Document
                 /// A string of 12 characters see 4.1.2.8 Prop: ValidMonths for details.
                 ValidMonths: DerivativeDocument.ValidMonths
                 /// Which day of the month to roll (31 for on-expiration.)
@@ -1220,7 +1220,7 @@ module PortfolioFile =
               DayOfMonthToRoll: DerivativeDocument.DayOfMonthToRoll
               MonthsPriorToRoll: DerivativeDocument.MonthsPriorToRoll }
 
-    
+
     open Document
 
     type PortfolioDocument =
@@ -1252,13 +1252,14 @@ module PortfolioFile =
                             let! includesHistory = pentry pint32 "IncludesHistory"
 
                             return
-                                Some
-                                    (includeCash,
-                                     validMonths,
-                                     numOfFuturesToInclude,
-                                     dayOfMonthToRoll,
-                                     monthsPriorToRoll,
-                                     includesHistory)
+                                Some(
+                                    includeCash,
+                                    validMonths,
+                                    numOfFuturesToInclude,
+                                    dayOfMonthToRoll,
+                                    monthsPriorToRoll,
+                                    includesHistory
+                                )
                         }
                     else
                         preturn None
@@ -1349,7 +1350,12 @@ module PortfolioFile =
                       ODBCParms = odbcParms }
 
                 match perpetualFields, regularFields with
-                | Some(includeCash, validMonths, numOfFuturesToInclude, dayOfMonthToRoll, monthsPriorToRoll, includesHistory),
+                | Some(includeCash,
+                       validMonths,
+                       numOfFuturesToInclude,
+                       dayOfMonthToRoll,
+                       monthsPriorToRoll,
+                       includesHistory),
                   _ ->
                     return
                         PortfolioDocument.Perpetual
@@ -1406,18 +1412,22 @@ module PortfolioFile =
                 match this with
                 | Perpetual p ->
                     [ wbool <@ p.IncludeCash @>
-                      let (DerivativeDocument.ValidMonths vm) = p.ValidMonths in Primitives.wentity "ValidMonths" (Primitives.wquoted vm)
+                      let (DerivativeDocument.ValidMonths vm) = p.ValidMonths in
+                      Primitives.wentity "ValidMonths" (Primitives.wquoted vm)
                       Primitives.wentity "NumOfFuturesToInclude" (string p.NumOfFuturesToInclude)
+
                       Primitives.wentity
                           "DayOfMonthToRoll"
                           (match p.DayOfMonthToRoll with
                            | DerivativeDocument.DayOfMonthToRoll.OnExpiration -> "31"
                            | DerivativeDocument.DayOfMonth d -> string d)
+
                       Primitives.wentity
                           "MonthsPriorToRoll"
                           (match p.MonthsPriorToRoll with
                            | DerivativeDocument.MonthsPriorToRoll.OnExpiration -> "0"
                            | DerivativeDocument.MonthOfRoll m -> string m)
+
                       Primitives.wentity
                           "IncludesHistory"
                           (match p.IncludesHistory with
@@ -1513,6 +1523,6 @@ module PortfolioFile =
         |> portfolioFile.Header.Write
         |> (fun sb -> portfolioFile.Portfolios |> List.fold (fun sb p -> p.Write sb) sb)
         |> (fun sb -> sb.AppendLine "donewithportfolios")
-        |> (fun sb -> sb.AppendLine (Primitives.wentity "File Count" (portfolioFile.FileCount |> string)))
+        |> (fun sb -> sb.AppendLine(Primitives.wentity "File Count" (portfolioFile.FileCount |> string)))
         |> (fun sb -> portfolioFile.Documents |> List.fold (fun sb d -> d.Write sb) sb)
         |> (fun sb -> File.WriteAllText(path, sb.ToString(), Encoding.Latin1))
