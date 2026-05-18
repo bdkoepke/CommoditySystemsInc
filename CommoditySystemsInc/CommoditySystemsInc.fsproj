@@ -9,7 +9,6 @@
         <Compile Include="Binary.fs" />
         <Compile Include="StockDbFactSheet.fs" />
         <Compile Include="PortfolioFile.fs" />
-        <Content Include="portfile.adm" />
     </ItemGroup>
 
     <ItemGroup>

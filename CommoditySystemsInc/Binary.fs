@@ -46,3 +46,14 @@ module Binary =
 
     let poptfloat32le<'u> : Parser<float32 option, 'u> =
         pfloat32le |>> (fun f -> if f = fourSpacesAsFloat32 then None else Some f)
+
+type ParserBuilder() =
+    member inline _.Bind(p: Parser<'a, 'u>, f: 'a -> Parser<'b, 'u>) : Parser<'b, 'u> = p >>= f
+    member inline _.Return(x: 'a) : Parser<'a, 'u> = preturn x
+    member inline _.ReturnFrom(p: Parser<'a, 'u>) : Parser<'a, 'u> = p
+    member inline _.Delay(f: unit -> Parser<'a, 'u>) : Parser<'a, 'u> = fun stream -> f () stream
+    member inline _.Zero() : Parser<unit, 'u> = preturn ()
+
+[<AutoOpen>]
+module ParserBuilderModule =
+    let parse = ParserBuilder()

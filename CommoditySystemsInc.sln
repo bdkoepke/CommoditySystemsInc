@@ -2,7 +2,7 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "CommoditySystemsInc", "CommoditySystemsInc\CommoditySystemsInc.fsproj", "{65D0271E-167D-4373-A001-E579E7DBC2C8}"
 EndProject
-Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "CommoditySystemsIncTests", "CommoditySystemsIncTests\CommoditySystemsIncTests.fsproj", "{6172D75B-1F10-434F-B0A5-2F8BEB2F0E68}"
+Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "CommoditySystemsInc.Tests", "CommoditySystemsInc.Tests\CommoditySystemsInc.Tests.fsproj", "{6172D75B-1F10-434F-B0A5-2F8BEB2F0E68}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
