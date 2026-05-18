@@ -8,7 +8,7 @@ open Xunit
 [<Fact>]
 let Test1 () =
     let fs =
-        Path.Combine(__SOURCE_DIRECTORY__, "examples", "sdbfact2.adm")
+        Path.Combine(__SOURCE_DIRECTORY__, "expected", "sdbfact2.adm")
         |> FactSheet.parseFactSheet
 
     match fs with
@@ -17,8 +17,8 @@ let Test1 () =
 
 [<Fact>]
 let TestPortfile () =
-    let exampleFilePath = Path.Combine(__SOURCE_DIRECTORY__, "examples", "portfile.adm")
-    let res = PortfolioFile.parsePortfolioFile exampleFilePath
+    let exampleFilePath = Path.Combine(__SOURCE_DIRECTORY__, "expected", "portfile.adm")
+    let res = PortfolioFile.parsePortfolioFile exampleFilePath ()
 
     match res with
     | Failure(error, _, _) -> Assert.Fail(error)
