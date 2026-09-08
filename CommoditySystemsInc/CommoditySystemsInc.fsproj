@@ -8,6 +8,10 @@
     <ItemGroup>
         <Compile Include="Binary.fs" />
         <Compile Include="StockDbFactSheet.fs" />
+        <Compile Include="Parsers.fs" />
+        <Compile Include="Writers.fs" />
+        <Compile Include="Portfolio.fs" />
+        <Compile Include="Document.fs" />
         <Compile Include="PortfolioFile.fs" />
     </ItemGroup>
 
