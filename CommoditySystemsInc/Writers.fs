@@ -18,6 +18,7 @@ module Primitives =
 
     let inline wdateOnlyOption (d: DateOnly option) =
         match d with
+        | Some d when d = DateOnly.MaxValue -> "0"
         | Some d -> d.ToString("yyyyMMdd")
         | None -> "-1"
 

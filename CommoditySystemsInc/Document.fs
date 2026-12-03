@@ -56,12 +56,14 @@ module StockDocument =
     type Strike = PutCall * uint
 
 type StockAdjustment =
-    { ApplyStockSplitAdjustments: bool
-      ApplySplitOnDateAfterReport: bool
-      ApplyDividendOnDateAfterReport: bool
-      ApplyStockDividendAdjustments: bool
-      PropStockAdjustments: bool
-      PropStockVolumeAdjustments: bool }
+    {
+        ApplyStockSplitAdjustments: bool
+        ApplySplitOnDateAfterReport: bool
+        ApplyDividendOnDateAfterReport: bool
+        ApplyStockDividendAdjustments: bool
+        PropStockAdjustments: bool
+        PropStockVolumeAdjustments: bool
+    }
 
     static member Parse: Parser<StockAdjustment, 'u> =
         parse {
@@ -73,12 +75,14 @@ type StockAdjustment =
             let! v6 = pentry pbool "PropStockVolumeAdjustments"
 
             return
-                { ApplyStockSplitAdjustments = v1
-                  ApplySplitOnDateAfterReport = v2
-                  ApplyDividendOnDateAfterReport = v3
-                  ApplyStockDividendAdjustments = v4
-                  PropStockAdjustments = v5
-                  PropStockVolumeAdjustments = v6 }
+                {
+                    ApplyStockSplitAdjustments = v1
+                    ApplySplitOnDateAfterReport = v2
+                    ApplyDividendOnDateAfterReport = v3
+                    ApplyStockDividendAdjustments = v4
+                    PropStockAdjustments = v5
+                    PropStockVolumeAdjustments = v6
+                }
         }
 
     member this.Write(sb: StringBuilder) =
@@ -141,24 +145,61 @@ type Document =
 
     static member ParseHeader: Parser<Document, 'u> =
         parse {
+            do! spaces >>. skipString "newnewnewnewnewnewnewnewnewnewnew"
+            let! computationMethod = penumEntry<ComputationMethod, 'u> "Computation Method"
+            let! csiNum = pentry pint32 "csinum"
+            let! isStock = pentry pbool "IsStock"
+            let! detrendMethod = penumEntry<DetrendMethod, 'u> "detrendMethod"
+            let! inverted = pentry pbool "Inverted"
 
+            let! customPostProcessing =
+                penumEntry<CustomPostProcessing, 'u> "CustomPostProcessing"
+
+            let! customPostProcessingText = pentry anyQuotedString "CustomPostProcessingText"
+            let! customPostProcessingLanguageId = pentry pint32 "CustomPostProcessing_LanguageId"
+            let! customPostProcessingStudyId = pentry pint32 "CustomPostProcessing_StudyId"
+            let! updateWithInternetPrices = pentry pbool "UpdateWithInternetPrices"
 
             return
-                { CsiNum = csiNum
-                  IsStock = isStock
-                  ComputationMethod = computationMethod
-                  DetrendMethod = detrendMethod
-                  Inverted = inverted
-                  CustomPostProcessing = customPostProcessing
-                  CustomPostProcessingText = customPostProcessingText
-                  CustomPostProcessingLanguageId = customPostProcessingLanguageId
-                  CustomPostProcessingStudyId = customPostProcessingStudyId
-                  UpdateWithInternetPrices = updateWithInternetPrices }
+                {
+                    Symbol = ""
+                    CsiNum = csiNum
+                    IsStock = isStock
+                    PortfolioName = ""
+                    PortfolioIndex = 0
+                    ComputationMethod = computationMethod
+                    DetrendMethod = detrendMethod
+                    Inverted = inverted
+                    CustomPostProcessing = customPostProcessing
+                    CustomPostProcessingText = customPostProcessingText
+                    CustomPostProcessingLanguageId = customPostProcessingLanguageId
+                    CustomPostProcessingStudyId = customPostProcessingStudyId
+                    UpdateWithInternetPrices = updateWithInternetPrices
+                    StartDate = None
+                    ExtendStartDateAsDataIsAvailable = false
+                    EndDate = None
+                    ExtendEndDateAsDataIsAvailable = false
+                    FileFormat = enum<FileFormat> 0
+                    AsciiFileSeparator = ""
+                    AsciiIncludesCentury = ""
+                    FilePeriod = 0
+                    HasValidHistory = false
+                    CurrentContract = 0
+                    PreviousContract = 0
+                    LastNFGContract = 0
+                    LastRollDate = 0
+                    AutoChart = false
+                    FutureDays = 0
+                    ODBCAlias = ""
+                    ODBCParms = ""
+                }
         }
 
     static member ParseFooter(header: Document) : Parser<Document, 'u> =
         parse {
-            let! extendStartDateAsDataIsAvailable = pentry pbool "ExtendStartDateAsDataIsAvailable"
+            let! extendStartDateAsDataIsAvailable =
+                pentry pbool "ExtendStartDateAsDataIsAvailable"
+
             let! loadStartDate = pentry pdateOnlyOption "LoadStartDate"
             let! extendEndDateAsDataIsAvailable = pentry pbool "ExtendEndDateAsDataIsAvailable"
             let! loadEndDate = pentry pdateOnlyOption "LoadEndDate"
@@ -196,22 +237,13 @@ type Document =
                     AutoChart = autoChart
                     FutureDays = futureDays
                     ODBCAlias = odbcAlias
-                    ODBCParms = odbcParms }
+                    ODBCParms = odbcParms
+                }
         }
 
     static member Parse: Parser<Document, 'u> =
         parse {
-            do! spaces >>. skipString "newnewnewnewnewnewnewnewnewnewnew"
-            let! computationMethod = penumEntry<ComputationMethod, 'u> "Computation Method"
-            let! csiNum = pentry pint32 "csinum"
-            let! isStock = pentry pbool "IsStock"
-            let! detrendMethod = penumEntry<DetrendMethod, 'u> "detrendMethod"
-            let! inverted = pentry pbool "Inverted"
-            let! customPostProcessing = penumEntry<CustomPostProcessing, 'u> "CustomPostProcessing"
-            let! customPostProcessingText = pentry anyQuotedString "CustomPostProcessingText"
-            let! customPostProcessingLanguageId = pentry pint32 "CustomPostProcessing_LanguageId"
-            let! customPostProcessingStudyId = pentry pint32 "CustomPostProcessing_StudyId"
-            let! updateWithInternetPrices = pentry pbool "UpdateWithInternetPrices"
+            let! header = Document.ParseHeader
 
             if header.ComputationMethod = ComputationMethod.Perpetual then
                 let! _ = pentry pbool "IncludeCash"
@@ -248,16 +280,11 @@ type Document =
             .AppendLine(wbool <@ this.UpdateWithInternetPrices @>)
 
     member this.WriteFooter(sb: StringBuilder) =
-        let wdate (d: DateOnly) =
-            if d = DateOnly.MinValue then "-1"
-            elif d = DateOnly.MaxValue then "0"
-            else d.ToString("yyyyMMdd")
-
         sb
             .AppendLine(wbool <@ this.ExtendStartDateAsDataIsAvailable @>)
-            .AppendLine(Primitives.wentity "LoadStartDate" (wdate this.StartDate))
+            .AppendLine(Primitives.wentity "LoadStartDate" (Primitives.wdateOnlyOption this.StartDate))
             .AppendLine(wbool <@ this.ExtendEndDateAsDataIsAvailable @>)
-            .AppendLine(Primitives.wentity "LoadEndDate" (wdate this.EndDate))
+            .AppendLine(Primitives.wentity "LoadEndDate" (Primitives.wdateOnlyOption this.EndDate))
             .AppendLine(wbool <@ this.HasValidHistory @>)
             .AppendLine(wint <@ this.CurrentContract @>)
             .AppendLine(wint <@ this.PreviousContract @>)
@@ -332,11 +359,13 @@ type StockDocument =
             let! doc = Document.ParseFooter header
 
             return
-                { Document = doc
-                  Dydm = dydm
-                  Strike = strike
-                  Rank = rank
-                  StockAdjustment = stockAdjustment }
+                {
+                    Document = doc
+                    Dydm = dydm
+                    Strike = strike
+                    Rank = rank
+                    StockAdjustment = stockAdjustment
+                }
         }
 
     member this.Write(sb: StringBuilder) =
@@ -424,19 +453,28 @@ type PutCallRatioDocument =
             let! includeCash = pentry pbool "IncludeCash"
             let! validMonths = pentry anyQuotedString "ValidMonths"
             let! numOfFuturesToInclude = pentry pint32 "NumOfFuturesToInclude"
-            let! dayOfMonthToRoll = pentry DerivativeDocument.DayOfMonthToRoll.Parse "DayOfMonthToRoll"
-            let! monthsPriorToRoll = pentry DerivativeDocument.MonthsPriorToRoll.Parse "MonthsPriorToRoll"
-            let! includesHistory = pentry PutCallRatioDocument.IncludesHistory.Parse "IncludesHistory"
+
+            let! dayOfMonthToRoll =
+                pentry DerivativeDocument.DayOfMonthToRoll.Parse "DayOfMonthToRoll"
+
+            let! monthsPriorToRoll =
+                pentry DerivativeDocument.MonthsPriorToRoll.Parse "MonthsPriorToRoll"
+
+            let! includesHistory =
+                pentry PutCallRatioDocument.IncludesHistory.Parse "IncludesHistory"
+
             let! doc = Document.ParseFooter header
 
             return
-                { Document = doc
-                  IncludeCash = includeCash
-                  ValidMonths = DerivativeDocument.ValidMonths validMonths
-                  NumOfFuturesToInclude = uint numOfFuturesToInclude
-                  DayOfMonthToRoll = dayOfMonthToRoll
-                  MonthsPriorToRoll = monthsPriorToRoll
-                  IncludesHistory = includesHistory }
+                {
+                    Document = doc
+                    IncludeCash = includeCash
+                    ValidMonths = DerivativeDocument.ValidMonths validMonths
+                    NumOfFuturesToInclude = uint numOfFuturesToInclude
+                    DayOfMonthToRoll = dayOfMonthToRoll
+                    MonthsPriorToRoll = monthsPriorToRoll
+                    IncludesHistory = includesHistory
+                }
         }
 
     member this.Write(sb: StringBuilder) =
@@ -474,18 +512,25 @@ type PerpetualDocument =
             let! header = Document.ParseHeader
             let! validMonths = pentry anyQuotedString "ValidMonths"
             let! monthsAheadToViewMarket = pentry (pint32 |>> uint) "MonthsAheadToViewMarket"
-            let! dayOfMonthToRoll = pentry DerivativeDocument.DayOfMonthToRoll.Parse "DayOfMonthToRoll"
-            let! monthsPriorToRoll = pentry DerivativeDocument.MonthsPriorToRoll.Parse "MonthsPriorToRoll"
+
+            let! dayOfMonthToRoll =
+                pentry DerivativeDocument.DayOfMonthToRoll.Parse "DayOfMonthToRoll"
+
+            let! monthsPriorToRoll =
+                pentry DerivativeDocument.MonthsPriorToRoll.Parse "MonthsPriorToRoll"
+
             let! oiWeighted = pentry pbool "OIWeighted"
             let! doc = Document.ParseFooter header
 
             return
-                { Document = doc
-                  ValidMonths = DerivativeDocument.ValidMonths validMonths
-                  MonthsAheadToViewMarket = monthsAheadToViewMarket
-                  DayOfMonthToRoll = dayOfMonthToRoll
-                  MonthsPriorToRoll = monthsPriorToRoll
-                  OIWeighted = oiWeighted }
+                {
+                    Document = doc
+                    ValidMonths = DerivativeDocument.ValidMonths validMonths
+                    MonthsAheadToViewMarket = monthsAheadToViewMarket
+                    DayOfMonthToRoll = dayOfMonthToRoll
+                    MonthsPriorToRoll = monthsPriorToRoll
+                    OIWeighted = oiWeighted
+                }
         }
 
     member this.Write(sb: StringBuilder) =
@@ -609,8 +654,13 @@ type BackAdjustDocument =
         parse {
             let! header = Document.ParseHeader
             let! validMonths = pentry anyQuotedString "ValidMonths"
-            let! dayOfMonthToRoll = pentry DerivativeDocument.DayOfMonthToRoll.Parse "DayOfMonthToRoll"
-            let! monthsPriorToRoll = pentry DerivativeDocument.MonthsPriorToRoll.Parse "MonthsPriorToRoll"
+
+            let! dayOfMonthToRoll =
+                pentry DerivativeDocument.DayOfMonthToRoll.Parse "DayOfMonthToRoll"
+
+            let! monthsPriorToRoll =
+                pentry DerivativeDocument.MonthsPriorToRoll.Parse "MonthsPriorToRoll"
+
             let! rollLogicType = pentry BackAdjustDocument.RollLogicType.Parse "RollLogicType"
             let! rollWhenValue = pentry BackAdjustDocument.RollWhenValue.Parse "RollWhenValue"
 
@@ -623,16 +673,18 @@ type BackAdjustDocument =
             let! doc = Document.ParseFooter header
 
             return
-                { Document = doc
-                  ValidMonths = DerivativeDocument.ValidMonths validMonths
-                  DayOfMonthToRoll = dayOfMonthToRoll
-                  MonthsPriorToRoll = monthsPriorToRoll
-                  RollLogicType = rollLogicType
-                  RollWhenValue = rollWhenValue
-                  RollDeltaComputationType = rollDeltaComputationType
-                  NumDaysConfirmation = numDaysConfirmation
-                  GenerateForward = generateForward
-                  RollPriorToExpiration = rollPriorToExpiration }
+                {
+                    Document = doc
+                    ValidMonths = DerivativeDocument.ValidMonths validMonths
+                    DayOfMonthToRoll = dayOfMonthToRoll
+                    MonthsPriorToRoll = monthsPriorToRoll
+                    RollLogicType = rollLogicType
+                    RollWhenValue = rollWhenValue
+                    RollDeltaComputationType = rollDeltaComputationType
+                    NumDaysConfirmation = numDaysConfirmation
+                    GenerateForward = generateForward
+                    RollPriorToExpiration = rollPriorToExpiration
+                }
         }
 
     member this.Write(sb: StringBuilder) =
@@ -671,21 +723,25 @@ type NearestFutureDocument =
                 Document.ParseFooter header
                 >>= (fun d ->
                     preturn
-                        { Document = d
-                          ValidMonths = DerivativeDocument.ValidMonths ""
-                          DayOfMonthToRoll = DerivativeDocument.DayOfMonthToRoll.OnExpiration
-                          MonthsPriorToRoll = DerivativeDocument.MonthsPriorToRoll.OnExpiration
-                          RollLogicType = BackAdjustDocument.RollLogicType.RollOnDaysBeforeExpiryType
-                          RollWhenValue = BackAdjustDocument.RollWhenValue.RollWhen_Known
-                          RollDeltaComputationType = BackAdjustDocument.RollDeltaComputationType.ZeroRollDelta
-                          NumDaysConfirmation = 1u
-                          GenerateForward = false
-                          RollPriorToExpiration = false }) // Placeholder
+                        {
+                            Document = d
+                            ValidMonths = DerivativeDocument.ValidMonths ""
+                            DayOfMonthToRoll = DerivativeDocument.DayOfMonthToRoll.OnExpiration
+                            MonthsPriorToRoll = DerivativeDocument.MonthsPriorToRoll.OnExpiration
+                            RollLogicType = BackAdjustDocument.RollLogicType.RollOnDaysBeforeExpiryType
+                            RollWhenValue = BackAdjustDocument.RollWhenValue.RollWhen_Known
+                            RollDeltaComputationType = BackAdjustDocument.RollDeltaComputationType.ZeroRollDelta
+                            NumDaysConfirmation = 1u
+                            GenerateForward = false
+                            RollPriorToExpiration = false
+                        }) // Placeholder
 
             return
-                { Document = header
-                  TargetForwardContract = targetForwardContract
-                  BackAdjustDocument = backAdjust }
+                {
+                    Document = header
+                    TargetForwardContract = targetForwardContract
+                    BackAdjustDocument = backAdjust
+                }
         }
 
     member this.Write(sb: StringBuilder) =
@@ -702,24 +758,33 @@ module GannDocument =
     type Month = Month of uint
 
 type GannDocument =
-    { Document: Document
-      DeliveryMonthToView: GannDocument.Month
-      DayOfMonthToRoll: DerivativeDocument.DayOfMonthToRoll
-      MonthsPriorToRoll: DerivativeDocument.MonthsPriorToRoll }
+    {
+        Document: Document
+        DeliveryMonthToView: GannDocument.Month
+        DayOfMonthToRoll: DerivativeDocument.DayOfMonthToRoll
+        MonthsPriorToRoll: DerivativeDocument.MonthsPriorToRoll
+    }
 
     static member Parse: Parser<GannDocument, 'u> =
         parse {
             let! header = Document.ParseHeader
             let! month = pentry (pint32 |>> (uint >> GannDocument.Month)) "DeliveryMonthToView"
-            let! dayOfMonthToRoll = pentry DerivativeDocument.DayOfMonthToRoll.Parse "DayOfMonthToRoll"
-            let! monthsPriorToRoll = pentry DerivativeDocument.MonthsPriorToRoll.Parse "MonthsPriorToRoll"
+
+            let! dayOfMonthToRoll =
+                pentry DerivativeDocument.DayOfMonthToRoll.Parse "DayOfMonthToRoll"
+
+            let! monthsPriorToRoll =
+                pentry DerivativeDocument.MonthsPriorToRoll.Parse "MonthsPriorToRoll"
+
             let! doc = Document.ParseFooter header
 
             return
-                { Document = doc
-                  DeliveryMonthToView = month
-                  DayOfMonthToRoll = dayOfMonthToRoll
-                  MonthsPriorToRoll = monthsPriorToRoll }
+                {
+                    Document = doc
+                    DeliveryMonthToView = month
+                    DayOfMonthToRoll = dayOfMonthToRoll
+                    MonthsPriorToRoll = monthsPriorToRoll
+                }
         }
 
     member this.Write(sb: StringBuilder) =

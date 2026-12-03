@@ -35,6 +35,8 @@ let pdateOnlyOption<'u> : Parser<DateOnly option, 'u> =
     |>> (fun x ->
         if x = -1 then
             None
+        elif x = 0 then
+            Some DateOnly.MaxValue
         else
             let year = x / 10000
             let month = (x % 10000) / 100

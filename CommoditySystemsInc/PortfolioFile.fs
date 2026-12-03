@@ -10,8 +10,10 @@ open Writers
 open Portfolio
 
 type Header =
-    { FileVersion: int32
-      PortfolioCount: int32 }
+    {
+        FileVersion: int32
+        PortfolioCount: int32
+    }
 
     static member Parse: Parser<Header, 'u> =
         pipe2
@@ -19,20 +21,26 @@ type Header =
              >>= (fun x -> if x = 211 then preturn x else fail "fileVersion"))
             (pentry pint32 "Portfolio Count")
             (fun fileVersion portfolioCount ->
-                { FileVersion = fileVersion
-                  PortfolioCount = portfolioCount })
+                {
+                    FileVersion = fileVersion
+                    PortfolioCount = portfolioCount
+                })
 
     member this.Write(sb: StringBuilder) =
-        [ Primitives.wentity "File Version" this.FileVersion
-          Primitives.wentity "Portfolio Count" this.PortfolioCount ]
+        [
+            Primitives.wentity "File Version" this.FileVersion
+            Primitives.wentity "Portfolio Count" this.PortfolioCount
+        ]
         |> List.fold (fun (sb: StringBuilder) -> sb.AppendLine) sb
 
 
 type PortfolioFile =
-    { Header: Header
-      Portfolios: Portfolio list
-      FileCount: int32
-      Documents: PortfolioDocument list }
+    {
+        Header: Header
+        Portfolios: Portfolio list
+        FileCount: int32
+        Documents: PortfolioDocument list
+    }
 
     static member Parse: Parser<PortfolioFile, 'u> =
         parse {
@@ -43,10 +51,12 @@ type PortfolioFile =
             let! documents = parray fileCount PortfolioDocument.Parse |>> Array.toList
 
             return
-                { Header = header
-                  Portfolios = portfolios
-                  FileCount = fileCount
-                  Documents = documents }
+                {
+                    Header = header
+                    Portfolios = portfolios
+                    FileCount = fileCount
+                    Documents = documents
+                }
         }
 
 let parsePortfolioFile (path: string) u =

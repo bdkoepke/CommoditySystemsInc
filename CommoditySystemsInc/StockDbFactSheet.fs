@@ -10,8 +10,10 @@ module FactSheet =
 
     [<Struct>]
     type HeaderRecord =
-        { VersionNumber: uint16
-          RecordLength: uint16 }
+        {
+            VersionNumber: uint16
+            RecordLength: uint16
+        }
 
     type FreeFlag =
         | Free
@@ -26,79 +28,103 @@ module FactSheet =
     type StrikeDivide = char
 
     type ConversionFactor =
-        { CVF: CVF
-          SwitchDate: DateOnly option (* TODO: Is this optional? *)
-          PreSwitchCVF: CVF }
+        {
+            CVF: CVF
+            SwitchDate: DateOnly option (* TODO: Is this optional? *)
+            PreSwitchCVF: CVF
+        }
 
     type SymbolMaster =
-        { OldSymbol: string
-          Name: string
-          Unused: string
-          Symbol: string
-          SectorCode: SectorCode
-          IndustryCode: IndustryCode
-          Exchange: Exchange }
+        {
+            OldSymbol: string
+            Name: string
+            Unused: string
+            Symbol: string
+            SectorCode: SectorCode
+            IndustryCode: IndustryCode
+            Exchange: Exchange
+        }
 
     type Quarterly<'u> =
-        { OneQuarterAgo: 'u
-          TwoQuartersAgo: 'u
-          ThreeQuartersAgo: 'u
-          FourQuartersAgo: 'u }
+        {
+            OneQuarterAgo: 'u
+            TwoQuartersAgo: 'u
+            ThreeQuartersAgo: 'u
+            FourQuartersAgo: 'u
+        }
 
     type QuarterlyFundamental =
-        { EarningsPerShare: Quarterly<float32 option> }
+        {
+            EarningsPerShare: Quarterly<float32 option>
+        }
 
     type BasicFundamental =
-        { EarningsPerShare: float32 option
-          PercentageOfSharesHeldByInstitutions: float32 option
-          StockBeta: float32 option
-          DividendYield: float32 option
-          PriceEarningsRatio: float32 option }
+        {
+            EarningsPerShare: float32 option
+            PercentageOfSharesHeldByInstitutions: float32 option
+            StockBeta: float32 option
+            DividendYield: float32 option
+            PriceEarningsRatio: float32 option
+        }
 
     type FiveYearFundamental =
-        { RevenueGrowth: float32 option
-          PEAverage: float32 option
-          DividendGrowth: float32 option
-          IncomeGrowth: float32 option
-          EarningsPerShare: float32 option }
+        {
+            RevenueGrowth: float32 option
+            PEAverage: float32 option
+            DividendGrowth: float32 option
+            IncomeGrowth: float32 option
+            EarningsPerShare: float32 option
+        }
 
     type AnnualFundamental =
-        { EarningsPerShare: float32 option
-          NetIncome: float32 option
-          OperatingRevenue: float32 option }
+        {
+            EarningsPerShare: float32 option
+            NetIncome: float32 option
+            OperatingRevenue: float32 option
+        }
 
     type StudyFundamental =
-        { TenDayBreakout: float32 option
-          BollingerBands: float32 option }
+        {
+            TenDayBreakout: float32 option
+            BollingerBands: float32 option
+        }
 
     (* TODO: Tighten this up, make it optional *)
     type FundamentalData =
-        { Basic: BasicFundamental
-          Quarterly: QuarterlyFundamental
-          Annual: AnnualFundamental
-          FiveYear: FiveYearFundamental
-          Study: StudyFundamental }
+        {
+            Basic: BasicFundamental
+            Quarterly: QuarterlyFundamental
+            Annual: AnnualFundamental
+            FiveYear: FiveYearFundamental
+            Study: StudyFundamental
+        }
 
     type StockOption =
-        { CVF: CVF option
-          StrikeDivide: StrikeDivide option
-          StartDate: DateOnly option }
+        {
+            CVF: CVF option
+            StrikeDivide: StrikeDivide option
+            StartDate: DateOnly option
+        }
 
     type Stock =
-        { CsiNum: uint32
-          SymbolMaster: SymbolMaster
-          Currency: Currency
-          ConversionFactor: ConversionFactor
-          StockOption: StockOption option
-          FundamentalData: FundamentalData option
-          OutstandingShares: uint32 option
-          NumberOfInstitutionalShareHolders: uint32 option }
+        {
+            CsiNum: uint32
+            SymbolMaster: SymbolMaster
+            Currency: Currency
+            ConversionFactor: ConversionFactor
+            StockOption: StockOption option
+            FundamentalData: FundamentalData option
+            OutstandingShares: uint32 option
+            NumberOfInstitutionalShareHolders: uint32 option
+        }
 
     and AnyStock =
-        { Stock: Stock
-          StartDate: DateOnly option
-          StopDate: DateOnly option
-          Reserved: char array option }
+        {
+            Stock: Stock
+            StartDate: DateOnly option
+            StopDate: DateOnly option
+            Reserved: char array option
+        }
 
     type CorruptRecord = char array
 
@@ -109,8 +135,10 @@ module FactSheet =
         | Corrupt of CorruptRecord
 
     type FactSheet =
-        { HeaderRecord: HeaderRecord
-          StockSymbolRecords: StockSymbolRecord list }
+        {
+            HeaderRecord: HeaderRecord
+            StockSymbolRecords: StockSymbolRecord list
+        }
 
     let pspace<'u> : Parser<char, 'u> = pchar '\x20'
 
@@ -118,15 +146,19 @@ module FactSheet =
 
     let pHeaderRecord =
         pipe2 pVersionNumber puint16le (fun versionNumber recordLength ->
-            { VersionNumber = versionNumber
-              RecordLength = recordLength })
+            {
+                VersionNumber = versionNumber
+                RecordLength = recordLength
+            })
         >>= (fun x -> parray (int x.RecordLength - sizeof<HeaderRecord>) (pchar ' ') >>. preturn x)
 
     let pFreeFlag<'u> : Parser<FreeFlag, 'u> =
         choiceL
-            [ pchar 'I' >>% FreeFlag.Inactive
-              pchar 'A' >>% FreeFlag.Active
-              pchar 'F' >>% FreeFlag.Free ]
+            [
+                pchar 'I' >>% FreeFlag.Inactive
+                pchar 'A' >>% FreeFlag.Active
+                pchar 'F' >>% FreeFlag.Free
+            ]
             "FreeFlag"
 
     let pDateOnlyyyyMMdd<'u> : Parser<DateOnly option, 'u> =
@@ -135,9 +167,11 @@ module FactSheet =
 
     let pConversionFactor<'u> : Parser<ConversionFactor, 'u> =
         pipe3 pDateOnlyyyyMMdd (anyString 2) (anyString 2) (fun switchDate cvf preSwitchCvf ->
-            { CVF = cvf
-              SwitchDate = switchDate
-              PreSwitchCVF = preSwitchCvf })
+            {
+                CVF = cvf
+                SwitchDate = switchDate
+                PreSwitchCVF = preSwitchCvf
+            })
 
     let pSymbolMaster<'u> : Parser<SymbolMaster, 'u> =
         parse {
@@ -152,21 +186,25 @@ module FactSheet =
                     (anyString 2)
                     (anyString 6)
                     (fun unused symbol sectorCode industryCode exchange ->
-                        { OldSymbol = oldSymbol.Trim()
-                          Name = name.Trim()
-                          Unused = unused.Trim()
-                          Symbol = symbol.Trim()
-                          SectorCode = sectorCode
-                          IndustryCode = industryCode
-                          Exchange = exchange.Trim() })
+                        {
+                            OldSymbol = oldSymbol.Trim()
+                            Name = name.Trim()
+                            Unused = unused.Trim()
+                            Symbol = symbol.Trim()
+                            SectorCode = sectorCode
+                            IndustryCode = industryCode
+                            Exchange = exchange.Trim()
+                        })
         }
 
     let inline pQuarterly<'a, 'u> (p: Parser<'a, 'u>) : Parser<Quarterly<'a>, 'u> =
         pipe4 p p p p (fun oneQuarterAgo twoQuartersAgo threeQuartersAgo fourQuartersAgo ->
-            { OneQuarterAgo = oneQuarterAgo
-              TwoQuartersAgo = twoQuartersAgo
-              ThreeQuartersAgo = threeQuartersAgo
-              FourQuartersAgo = fourQuartersAgo })
+            {
+                OneQuarterAgo = oneQuarterAgo
+                TwoQuartersAgo = twoQuartersAgo
+                ThreeQuartersAgo = threeQuartersAgo
+                FourQuartersAgo = fourQuartersAgo
+            })
 
     (* TODO: UserState *)
     let pStockOption optionCvf strikeDivide =
@@ -175,15 +213,19 @@ module FactSheet =
             match optionCvf, strikeDivide, startDate with
             | None, None, None -> None
             | _ ->
-                { CVF = optionCvf
-                  StrikeDivide = strikeDivide
-                  StartDate = startDate }
+                {
+                    CVF = optionCvf
+                    StrikeDivide = strikeDivide
+                    StartDate = startDate
+                }
                 |> Some
 
     let pStudyFundamental<'u> : Parser<StudyFundamental, 'u> =
         pipe2 poptfloat32le poptfloat32le (fun tenDayBreakout bollingerBands ->
-            { TenDayBreakout = tenDayBreakout
-              BollingerBands = bollingerBands })
+            {
+                TenDayBreakout = tenDayBreakout
+                BollingerBands = bollingerBands
+            })
 
     let pFundamentalData
         earningsPerShare
@@ -199,37 +241,48 @@ module FactSheet =
             let! latestAnnualOperatingRevenue = poptfloat32le
             let! incomeGrowth5Year = poptfloat32le
             let! priceEarningsRatio = poptfloat32le
-            let! quarterlyFundamental = pQuarterly poptfloat32le |>> fun q -> { EarningsPerShare = q }
+
+            let! quarterlyFundamental =
+                pQuarterly poptfloat32le |>> fun q -> { EarningsPerShare = q }
+
             let! earningsPerShareTotalLastYear = poptfloat32le
             let! epsGrowthFiveYear = poptfloat32le
 
             let basicFundamental =
-                { EarningsPerShare = earningsPerShare
-                  PercentageOfSharesHeldByInstitutions = percentageOfSharesHeldByInstitutions
-                  StockBeta = stockBeta
-                  DividendYield = dividendYield
-                  PriceEarningsRatio = priceEarningsRatio }
+                {
+                    EarningsPerShare = earningsPerShare
+                    PercentageOfSharesHeldByInstitutions = percentageOfSharesHeldByInstitutions
+                    StockBeta = stockBeta
+                    DividendYield = dividendYield
+                    PriceEarningsRatio = priceEarningsRatio
+                }
 
             let annualFundamental =
-                { OperatingRevenue = latestAnnualOperatingRevenue
-                  NetIncome = latestAnnualTotalNetIncome
-                  EarningsPerShare = earningsPerShareTotalLastYear }
+                {
+                    OperatingRevenue = latestAnnualOperatingRevenue
+                    NetIncome = latestAnnualTotalNetIncome
+                    EarningsPerShare = earningsPerShareTotalLastYear
+                }
 
             let fiveYearFundamental =
-                { RevenueGrowth = revenueGrowth5Year
-                  PEAverage = pe5YearAverage
-                  DividendGrowth = dividendGrowth5Year
-                  IncomeGrowth = incomeGrowth5Year
-                  EarningsPerShare = epsGrowthFiveYear }
+                {
+                    RevenueGrowth = revenueGrowth5Year
+                    PEAverage = pe5YearAverage
+                    DividendGrowth = dividendGrowth5Year
+                    IncomeGrowth = incomeGrowth5Year
+                    EarningsPerShare = epsGrowthFiveYear
+                }
 
             let! study = pStudyFundamental
 
             return
-                { Basic = basicFundamental
-                  Quarterly = quarterlyFundamental
-                  Annual = annualFundamental
-                  FiveYear = fiveYearFundamental
-                  Study = study }
+                {
+                    Basic = basicFundamental
+                    Quarterly = quarterlyFundamental
+                    Annual = annualFundamental
+                    FiveYear = fiveYearFundamental
+                    Study = study
+                }
         }
 
     (* TODO: UserState *)
@@ -259,7 +312,8 @@ module FactSheet =
                     else
                         skipArray 4 pspace >>% None
 
-                let! outstandingShares, numberOfInstitutionalShareHolders = tuple2 poptuint32le poptuint32le
+                let! outstandingShares, numberOfInstitutionalShareHolders =
+                    tuple2 poptuint32le poptuint32le
 
                 let! stockOption, fundamentalData =
                     pipe5
@@ -294,18 +348,22 @@ module FactSheet =
                     <|> (parray reservedLength anyCharRaw |>> Some)
 
                 return
-                    { Stock =
-                        { CsiNum = csiNum
-                          SymbolMaster = symbolMaster
-                          Currency = currency
-                          ConversionFactor = conversionFactor
-                          StockOption = stockOption
-                          FundamentalData = fundamentalData
-                          OutstandingShares = outstandingShares
-                          NumberOfInstitutionalShareHolders = numberOfInstitutionalShareHolders }
-                      StartDate = startDate
-                      StopDate = stopDate
-                      Reserved = reserved }
+                    {
+                        Stock =
+                            {
+                                CsiNum = csiNum
+                                SymbolMaster = symbolMaster
+                                Currency = currency
+                                ConversionFactor = conversionFactor
+                                StockOption = stockOption
+                                FundamentalData = fundamentalData
+                                OutstandingShares = outstandingShares
+                                NumberOfInstitutionalShareHolders = numberOfInstitutionalShareHolders
+                            }
+                        StartDate = startDate
+                        StopDate = stopDate
+                        Reserved = reserved
+                    }
             }
 
         pFreeFlag
@@ -331,8 +389,10 @@ module FactSheet =
              (* TODO: The offset in the file, number of records plus 1000 is csi num *)
              many (pStockSymbolRecordWithCsiNum h.RecordLength) .>> eof
              |>> fun s ->
-                 { HeaderRecord = h
-                   StockSymbolRecords = s |> List.choose id })
+                 {
+                     HeaderRecord = h
+                     StockSymbolRecords = s |> List.choose id
+                 })
 
     let parseFactSheet (path: string) =
         use stream = new FileStream(path, FileMode.Open, FileAccess.Read)

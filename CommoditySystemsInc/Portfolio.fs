@@ -22,9 +22,11 @@ module AggregateAs =
         | Last = 3
 
 type AggregateAs =
-    { Volume: AggregateAs.Aggregate
-      OpenInterest: AggregateAs.Aggregate
-      Cash: AggregateAs.AggregateCash }
+    {
+        Volume: AggregateAs.Aggregate
+        OpenInterest: AggregateAs.Aggregate
+        Cash: AggregateAs.AggregateCash
+    }
 
     static member Parse: Parser<AggregateAs, 'u> =
         pipe3
@@ -32,9 +34,11 @@ type AggregateAs =
             (Parsers.penumEntry<AggregateAs.Aggregate, 'u> "AggregateOiAs")
             (Parsers.penumEntry<AggregateAs.AggregateCash, 'u> "AggregateCashAs")
             (fun vol oi cash ->
-                { Volume = vol
-                  OpenInterest = oi
-                  Cash = cash })
+                {
+                    Volume = vol
+                    OpenInterest = oi
+                    Cash = cash
+                })
 
 type DayOfWeek =
     | Sunday = 1
@@ -71,16 +75,18 @@ type VendorAssociation =
 
     static member ParseL(label: string) : Parser<VendorAssociation, 'u> =
         choice
-            [ pstring "vantpnt5" >>% VantagePoint5
-              pstring "vantpnt6" >>% VantagePoint6
-              pstring "vantpntx" >>% VantagePointX
-              pstring "smm" >>% StockMarketMagic
-              pstring "odatcts" >>% OneDayAtATimeContinuous
-              pstring "odatfut" >>% OneDayAtATimeFutures
-              pstring "odatstk" >>% OneDayAtATimeStock
-              pstring "natorder" >>% NaturalOrder
-              pstring "omnifut" >>% OmniTraderFutures
-              pstring "omnistk" >>% OmniTraderStock ]
+            [
+                pstring "vantpnt5" >>% VantagePoint5
+                pstring "vantpnt6" >>% VantagePoint6
+                pstring "vantpntx" >>% VantagePointX
+                pstring "smm" >>% StockMarketMagic
+                pstring "odatcts" >>% OneDayAtATimeContinuous
+                pstring "odatfut" >>% OneDayAtATimeFutures
+                pstring "odatstk" >>% OneDayAtATimeStock
+                pstring "natorder" >>% NaturalOrder
+                pstring "omnifut" >>% OmniTraderFutures
+                pstring "omnistk" >>% OmniTraderStock
+            ]
         <?> label
 
     member this.ToPortfolio =
@@ -559,14 +565,27 @@ type Portfolio =
             let! asciiFilesHaveHeaderLine = pentry pbool "AsciiFilesHaveHeaderLine"
             let! fileOutputIncludeHolidays = pentry pbool "FileOutputIncludeHolidays"
             let! fileOutputUsePreviousData = pentry pbool "FileOutputUsePreviousData"
-            let! fileOutputTreatHolidayByCloseOnly = pentry pbool "FileOutputTreatHolidayByCloseOnly"
+
+            let! fileOutputTreatHolidayByCloseOnly =
+                pentry pbool "FileOutputTreatHolidayByCloseOnly"
+
             let! fileOutputIncludeWeekends = pentry pbool "FileOutputIncludeWeekends"
-            let! fileOutputUsePreviousWeekdayData = pentry pbool "FileOutputUsePreviousWeekdayData"
-            let! fileOutputTreatWeekendByCloseOnly = pentry pbool "FileOutputTreatWeekendByCloseOnly"
-            let! useCsinumInsteadOfSymbolForStocks = pentry pbool "UseCsinumInsteadOfSymbolForStocks"
+
+            let! fileOutputUsePreviousWeekdayData =
+                pentry pbool "FileOutputUsePreviousWeekdayData"
+
+            let! fileOutputTreatWeekendByCloseOnly =
+                pentry pbool "FileOutputTreatWeekendByCloseOnly"
+
+            let! useCsinumInsteadOfSymbolForStocks =
+                pentry pbool "UseCsinumInsteadOfSymbolForStocks"
+
             let! csvFormColumns = pentry pbool "CsvFormColumns"
             let! csvHasFinalLineFeed = pentry pbool "CsvHasFinalLineFeed"
-            let! asciiColumnMask = pentry (plist (ColumnMask.ParseL "ColumnMask")) "AsciiColumnMask"
+
+            let! asciiColumnMask =
+                pentry (plist (ColumnMask.ParseL "ColumnMask")) "AsciiColumnMask"
+
             let! asciiFileName = pentry (plist (FileName.ParseL "FileName")) "AsciiFileName"
             let! csimFormatUseContractVOI = pentry pbool "CSIMFormatUseContractVOI"
             let! csiFormat999FilesPerDirectory = pentry pbool "CSIFormat999FilesPerDirectory"
@@ -585,12 +604,14 @@ type Portfolio =
 
             let! aggregateDateAsLastRecord = pentry pbool "AggregateDateAsLastRecord"
 
-            let! aggregateDayOfweekAs = pentry (penumL<DayOfWeek, 'u> "AggregateDayOfWeekAs") "AggregateDayOfWeekAs"
+            let! aggregateDayOfweekAs =
+                pentry (penumL<DayOfWeek, 'u> "AggregateDayOfWeekAs") "AggregateDayOfWeekAs"
 
             let! asciiFileDisplayDecimalsWithMaximalPrecision =
                 pentry pbool "AsciiFile_DisplayDecimalsWithMaximalPrecision"
 
-            let! skipTotalVolumeAndTotalOpenInterest = pentry pbool "SkipTotalVolumeAndTotalOpenInterest"
+            let! skipTotalVolumeAndTotalOpenInterest =
+                pentry pbool "SkipTotalVolumeAndTotalOpenInterest"
 
             let! vendorAssociation =
                 let l = "VendorAssociation"
@@ -600,7 +621,10 @@ type Portfolio =
 
             let! maximumFilledHolidayGapSize = pentry pint32 "MaximumFilledHolidayGapSize"
             let! reuseCSICSIMSlot = pentry pbool "ReuseCSICSIMSlot"
-            let! raiseHighPriceByOneTickOnFlatDays = pentry pbool "RaiseHighPriceByOneTickOnFlatDays"
+
+            let! raiseHighPriceByOneTickOnFlatDays =
+                pentry pbool "RaiseHighPriceByOneTickOnFlatDays"
+
             let! customStartDate = pentry pdateOnlyOption "CustomStartDate"
             let! customStopDate = pentry pdateOnlyOption "CustomStopDate"
             let! dateFormat = pentry pint32 "DateFormat"
@@ -614,7 +638,8 @@ type Portfolio =
             let! autoCorrect = pentry pbool "AutoCorrect"
             let! transferFloorOpenToElectronic = pentry pbool "TransferFloorOpenToElectronic"
 
-            let! applyCommodityAdjustmentsToUnadjustedClose = pentry pbool "ApplyCommodityAdjustmentsToUnadjustedClose"
+            let! applyCommodityAdjustmentsToUnadjustedClose =
+                pentry pbool "ApplyCommodityAdjustmentsToUnadjustedClose"
 
             let! fractionalDelineator = pentry pint32 "FractionalDelineator"
             let! useSymbolLinks = pentry pbool "UseSymbolLinks"
@@ -627,11 +652,17 @@ type Portfolio =
             let! tradeStationCompatible = pentry pbool "TradeStationCompatible"
             let! deleteDroppedIndexFiles = pentry pbool "DeleteDroppedIndexFiles"
             let! useSpotPrice = pentry pbool "UseSpotPrice"
-            let! csimFormatAddContinuousDataSeriesName = pentry pbool "CSIMFormatAddContinuousDataSeriesName"
+
+            let! csimFormatAddContinuousDataSeriesName =
+                pentry pbool "CSIMFormatAddContinuousDataSeriesName"
+
             let! includeSundays = pentry pbool "IncludeSundays"
             let! reverseOrderExportData = pentry pbool "ReverseOrderExportData"
             let! appendAggregateFiles = pentry pbool "AppendAggregateFiles"
-            let! csiCSIMMetastockHandleHolidayAs = pentry pint32 "CSI_CSIM_Metastock_HandleHolidayAs"
+
+            let! csiCSIMMetastockHandleHolidayAs =
+                pentry pint32 "CSI_CSIM_Metastock_HandleHolidayAs"
+
             let! multiplyVolumeLots = pentry pbool "MultiplyVolumeLots"
             let! useExchangeSymbol = pentry pbool "UseExchangeSymbol"
             let! activelyManageDaily = pentry pbool "ActivelyManageDaily"
@@ -640,15 +671,20 @@ type Portfolio =
             let! useStandardAscii = pentry pbool "UseStandardASCII"
             let! useStockInfoFile = pentry pbool "UseStockInfoFile"
 
-            let! inclusionList = pentry (anyQuotedString |>> (fun s -> if s = "" then None else Some s)) "InclusionList"
+            let! inclusionList =
+                pentry (anyQuotedString |>> (fun s -> if s = "" then None else Some s)) "InclusionList"
 
-            let! exclusionList = pentry (anyQuotedString |>> (fun s -> if s = "" then None else Some s)) "ExclusionList"
+            let! exclusionList =
+                pentry (anyQuotedString |>> (fun s -> if s = "" then None else Some s)) "ExclusionList"
 
             let! fillInPutCallRatios = pentry pbool "FillInPutCallRatios"
             let! minMetricHistoryID = pentry pint32 "MinMetricHistoryID"
             let! customTradingDays = pentry pdateOnlyOption "CustomTradingDays"
             let! asciiFilesHaveMarketSpecFile = pentry pbool "AsciiFilesHaveMarketSpecFile"
-            let! aggregateDateAsLastTradingDayOfPeriod = pentry pbool "AggregateDateAsLastTradingDayOfPeriod"
+
+            let! aggregateDateAsLastTradingDayOfPeriod =
+                pentry pbool "AggregateDateAsLastTradingDayOfPeriod"
+
             let! asciiFilesEndInTSV = pentry pbool "AsciiFilesEndInTSV"
             let! useUpperCaseExtension = pentry pbool "UseUpperCaseExtension"
             let! restrictSpecialStockColumns = pentry pbool "RestrictSpecialStockColumns"
@@ -658,231 +694,238 @@ type Portfolio =
             let! yearlyMonthIndex = pentry pint32 "YearlyMonthIndex"
             let! use3CharSymbol = pentry pbool "Use3CharSymbol"
             let! appendHolidayRecords = pentry pbool "AppendHolidayRecords"
-            let! asciiFilesHaveHeaderDescriptionLine = pentry pbool "AsciiFilesHaveHeaderDescriptionLine"
+
+            let! asciiFilesHaveHeaderDescriptionLine =
+                pentry pbool "AsciiFilesHaveHeaderDescriptionLine"
+
             let! asciiFilesHavePostProcessChar = pentry pbool "AsciiFilesHavePostProcessChar"
             let! excelFileUseXLSXFormat = pentry pbool "ExcelFile_UseXLSX_Format"
 
             return
-                { Name = name
-                  Directory = directory
-                  UseAlterBackAdjust = useAlterBackAdjust
-                  DeleteExpiringNFG = deleteExpiringNGF
-                  FillInCashPrice = fillInCashPrice
-                  IncludeSaturdays = includeSaturdays
-                  RaiseNegBackAdjustSeries = raiseNegBackAdjustSeries
-                  AggregateAs = aggregateAs
-                  ApplyCommodityAdjustments = applyCommodityAdjustments
-                  ApplyStockSplitAdjustments = applyStockSplitAdjustments
-                  ApplyStockDividendAdjustments = applyStockDividendAdjustments
-                  PropStockAdjustments = propStockAdjustments
-                  PropStockVolumeAdjustments = propStockVolumeAdjustments
-                  Use2CharSymbol = use2CharSymbol
-                  Decimalize = decimalize
-                  CloseOutOfRangeAdjustmentMethod = closeOutOfRangeAdjustmentMethod
-                  ForceToTick = forceToTick
-                  UseTradeableTick = useTradeableTick
-                  CoverMutualFundHigh = coverMutualFundHigh
-                  AsciiFilesHaveHeaderLine = asciiFilesHaveHeaderLine
-                  FileOutputIncludeHolidays = fileOutputIncludeHolidays
-                  FileOutputIncludeWeekends = fileOutputIncludeWeekends
-                  FileOutputUsePreviousData = fileOutputUsePreviousData
-                  FileOutputTreatHolidayByCloseOnly = fileOutputTreatHolidayByCloseOnly
-                  FileOutputUsePreviousWeekdayData = fileOutputUsePreviousWeekdayData
-                  FileOutputTreatWeekendByCloseOnly = fileOutputTreatWeekendByCloseOnly
-                  UseCsinumInsteadOfSymbolForStocks = useCsinumInsteadOfSymbolForStocks
-                  CsvFormColumns = csvFormColumns
-                  CsvHasFinalLineFeed = csvHasFinalLineFeed
-                  AsciiColumnMask = asciiColumnMask
-                  AsciiFileName = asciiFileName
-                  CSIMFormatUseContractVOI = csimFormatUseContractVOI
-                  CSIFormat999FilesPerDirectory = csiFormat999FilesPerDirectory
-                  CSICopyContractVOIToTotal = csiCopyContractVOIToTotal
-                  CSICopyTotalVOIToContract = csiCopyTotalVOIToContract
-                  CSIFormatExtendedRecordCount = csiFormatExtendedRecordCount
-                  AsciiFilesEndInPrn = asciiFilesEndInPrn
-                  AsciiFilesEndInTxt = asciiFilesEndInTxt
-                  AutoUpdate = autoUpdate
-                  CSIMFormatCascadeMethod = csimFormatCascadeMethod
-                  CSIFormatCascadeMethod = csiFormatCascadeMethod
-                  AggregateDateAsLastRecord = aggregateDateAsLastRecord
-                  AggregateDayOfWeekAs = aggregateDayOfweekAs
-                  AsciiFile_DisplayDecimalsWithMaximalPrecision = asciiFileDisplayDecimalsWithMaximalPrecision
-                  SkipTotalVolumeAndTotalOpenInterest = skipTotalVolumeAndTotalOpenInterest
-                  VendorAssociation = vendorAssociation
-                  MaximumFilledHolidayGapSize = maximumFilledHolidayGapSize
-                  ReuseCSICSIMSlot = reuseCSICSIMSlot
-                  RaiseHighPriceByOneTickOnFlatDays = raiseHighPriceByOneTickOnFlatDays
-                  CustomStartDate = customStartDate
-                  CustomStopDate = customStopDate
-                  DateFormat = dateFormat
-                  DateFormatSeparator = dateFormatSeparator
-                  GenericContractNames = genericContractNames
-                  CustomYears = customYears
-                  AsciiFile_UseQuotes = asciiFileUseQuotes
-                  ApplySplitOnDateAfterReport = applySplitOnDateAfterReport
-                  ApplyDividendOnDateAfterReport = applyDividendOnDateAfterReport
-                  ExcelFile_UseDateFormat = excelFileUseDateFormat
-                  AutoCorrect = autoCorrect
-                  TransferFloorOpenToElectronic = transferFloorOpenToElectronic
-                  ApplyCommodityAdjustmentsToUnadjustedClose = applyCommodityAdjustmentsToUnadjustedClose
-                  FractionalDelineator = fractionalDelineator
-                  UseSymbolLinks = useSymbolLinks
-                  AggregateDateAsLastDayOfPeriod = aggregateDateAsLastDayOfPeriod
-                  CurrencySelection = currencySelection
-                  FillInLastPrice = fillInLastPrice
-                  IsActivePortfolio = isActivePortfolio
-                  UseCSIExtendedFilenames = useCSIExtendedFilenames
-                  ExcelFile_UseExpiryDateFormat = excelFileUseExpiryDateFormat
-                  TradeStationCompatible = tradeStationCompatible
-                  DeleteDroppedIndexFiles = deleteDroppedIndexFiles
-                  UseSpotPrice = useSpotPrice
-                  CSIMFormatAddContinuousDataSeriesName = csimFormatAddContinuousDataSeriesName
-                  IncludeSundays = includeSundays
-                  ReverseOrderExportData = reverseOrderExportData
-                  AppendAggregateFiles = appendAggregateFiles
-                  CSI_CSIM_Metastock_HandleHolidayAs = csiCSIMMetastockHandleHolidayAs
-                  MultiplyVolumeLots = multiplyVolumeLots
-                  UseExchangeSymbol = useExchangeSymbol
-                  ActivelyManageDaily = activelyManageDaily
-                  AggregateLastDateAsAvailable = aggregateLastDateAsAvailable
-                  SkipCashDyDm = skipCashDyDm
-                  UseStandardASCII = useStandardAscii
-                  UseStockInfoFile = useStockInfoFile
-                  InclusionList = inclusionList
-                  ExclusionList = exclusionList
-                  FillInPutCallRatios = fillInPutCallRatios
-                  MinMetricHistoryID = minMetricHistoryID
-                  CustomTradingDays = customTradingDays
-                  AsciiFilesHaveMarketSpecFile = asciiFilesHaveMarketSpecFile
-                  AggregateDateAsLastTradingDayOfPeriod = aggregateDateAsLastTradingDayOfPeriod
-                  AsciiFilesEndInTSV = asciiFilesEndInTSV
-                  UseUpperCaseExtension = useUpperCaseExtension
-                  RestrictSpecialStockColumns = restrictSpecialStockColumns
-                  SkipExcelCorrections = skipExcelCorrections
-                  QuarterlyMonthsIndex = quarterlyMonthsIndex
-                  SemiannualMonthsIndex = semiannualMonthsIndex
-                  YearlyMonthIndex = yearlyMonthIndex
-                  Use3CharSymbol = use3CharSymbol
-                  AppendHolidayRecords = appendHolidayRecords
-                  AsciiFilesHaveHeaderDescriptionLine = asciiFilesHaveHeaderDescriptionLine
-                  AsciiFilesHavePostProcessChar = asciiFilesHavePostProcessChar
-                  ExcelFile_UseXLSX_Format = excelFileUseXLSXFormat }
+                {
+                    Name = name
+                    Directory = directory
+                    UseAlterBackAdjust = useAlterBackAdjust
+                    DeleteExpiringNFG = deleteExpiringNGF
+                    FillInCashPrice = fillInCashPrice
+                    IncludeSaturdays = includeSaturdays
+                    RaiseNegBackAdjustSeries = raiseNegBackAdjustSeries
+                    AggregateAs = aggregateAs
+                    ApplyCommodityAdjustments = applyCommodityAdjustments
+                    ApplyStockSplitAdjustments = applyStockSplitAdjustments
+                    ApplyStockDividendAdjustments = applyStockDividendAdjustments
+                    PropStockAdjustments = propStockAdjustments
+                    PropStockVolumeAdjustments = propStockVolumeAdjustments
+                    Use2CharSymbol = use2CharSymbol
+                    Decimalize = decimalize
+                    CloseOutOfRangeAdjustmentMethod = closeOutOfRangeAdjustmentMethod
+                    ForceToTick = forceToTick
+                    UseTradeableTick = useTradeableTick
+                    CoverMutualFundHigh = coverMutualFundHigh
+                    AsciiFilesHaveHeaderLine = asciiFilesHaveHeaderLine
+                    FileOutputIncludeHolidays = fileOutputIncludeHolidays
+                    FileOutputIncludeWeekends = fileOutputIncludeWeekends
+                    FileOutputUsePreviousData = fileOutputUsePreviousData
+                    FileOutputTreatHolidayByCloseOnly = fileOutputTreatHolidayByCloseOnly
+                    FileOutputUsePreviousWeekdayData = fileOutputUsePreviousWeekdayData
+                    FileOutputTreatWeekendByCloseOnly = fileOutputTreatWeekendByCloseOnly
+                    UseCsinumInsteadOfSymbolForStocks = useCsinumInsteadOfSymbolForStocks
+                    CsvFormColumns = csvFormColumns
+                    CsvHasFinalLineFeed = csvHasFinalLineFeed
+                    AsciiColumnMask = asciiColumnMask
+                    AsciiFileName = asciiFileName
+                    CSIMFormatUseContractVOI = csimFormatUseContractVOI
+                    CSIFormat999FilesPerDirectory = csiFormat999FilesPerDirectory
+                    CSICopyContractVOIToTotal = csiCopyContractVOIToTotal
+                    CSICopyTotalVOIToContract = csiCopyTotalVOIToContract
+                    CSIFormatExtendedRecordCount = csiFormatExtendedRecordCount
+                    AsciiFilesEndInPrn = asciiFilesEndInPrn
+                    AsciiFilesEndInTxt = asciiFilesEndInTxt
+                    AutoUpdate = autoUpdate
+                    CSIMFormatCascadeMethod = csimFormatCascadeMethod
+                    CSIFormatCascadeMethod = csiFormatCascadeMethod
+                    AggregateDateAsLastRecord = aggregateDateAsLastRecord
+                    AggregateDayOfWeekAs = aggregateDayOfweekAs
+                    AsciiFile_DisplayDecimalsWithMaximalPrecision = asciiFileDisplayDecimalsWithMaximalPrecision
+                    SkipTotalVolumeAndTotalOpenInterest = skipTotalVolumeAndTotalOpenInterest
+                    VendorAssociation = vendorAssociation
+                    MaximumFilledHolidayGapSize = maximumFilledHolidayGapSize
+                    ReuseCSICSIMSlot = reuseCSICSIMSlot
+                    RaiseHighPriceByOneTickOnFlatDays = raiseHighPriceByOneTickOnFlatDays
+                    CustomStartDate = customStartDate
+                    CustomStopDate = customStopDate
+                    DateFormat = dateFormat
+                    DateFormatSeparator = dateFormatSeparator
+                    GenericContractNames = genericContractNames
+                    CustomYears = customYears
+                    AsciiFile_UseQuotes = asciiFileUseQuotes
+                    ApplySplitOnDateAfterReport = applySplitOnDateAfterReport
+                    ApplyDividendOnDateAfterReport = applyDividendOnDateAfterReport
+                    ExcelFile_UseDateFormat = excelFileUseDateFormat
+                    AutoCorrect = autoCorrect
+                    TransferFloorOpenToElectronic = transferFloorOpenToElectronic
+                    ApplyCommodityAdjustmentsToUnadjustedClose = applyCommodityAdjustmentsToUnadjustedClose
+                    FractionalDelineator = fractionalDelineator
+                    UseSymbolLinks = useSymbolLinks
+                    AggregateDateAsLastDayOfPeriod = aggregateDateAsLastDayOfPeriod
+                    CurrencySelection = currencySelection
+                    FillInLastPrice = fillInLastPrice
+                    IsActivePortfolio = isActivePortfolio
+                    UseCSIExtendedFilenames = useCSIExtendedFilenames
+                    ExcelFile_UseExpiryDateFormat = excelFileUseExpiryDateFormat
+                    TradeStationCompatible = tradeStationCompatible
+                    DeleteDroppedIndexFiles = deleteDroppedIndexFiles
+                    UseSpotPrice = useSpotPrice
+                    CSIMFormatAddContinuousDataSeriesName = csimFormatAddContinuousDataSeriesName
+                    IncludeSundays = includeSundays
+                    ReverseOrderExportData = reverseOrderExportData
+                    AppendAggregateFiles = appendAggregateFiles
+                    CSI_CSIM_Metastock_HandleHolidayAs = csiCSIMMetastockHandleHolidayAs
+                    MultiplyVolumeLots = multiplyVolumeLots
+                    UseExchangeSymbol = useExchangeSymbol
+                    ActivelyManageDaily = activelyManageDaily
+                    AggregateLastDateAsAvailable = aggregateLastDateAsAvailable
+                    SkipCashDyDm = skipCashDyDm
+                    UseStandardASCII = useStandardAscii
+                    UseStockInfoFile = useStockInfoFile
+                    InclusionList = inclusionList
+                    ExclusionList = exclusionList
+                    FillInPutCallRatios = fillInPutCallRatios
+                    MinMetricHistoryID = minMetricHistoryID
+                    CustomTradingDays = customTradingDays
+                    AsciiFilesHaveMarketSpecFile = asciiFilesHaveMarketSpecFile
+                    AggregateDateAsLastTradingDayOfPeriod = aggregateDateAsLastTradingDayOfPeriod
+                    AsciiFilesEndInTSV = asciiFilesEndInTSV
+                    UseUpperCaseExtension = useUpperCaseExtension
+                    RestrictSpecialStockColumns = restrictSpecialStockColumns
+                    SkipExcelCorrections = skipExcelCorrections
+                    QuarterlyMonthsIndex = quarterlyMonthsIndex
+                    SemiannualMonthsIndex = semiannualMonthsIndex
+                    YearlyMonthIndex = yearlyMonthIndex
+                    Use3CharSymbol = use3CharSymbol
+                    AppendHolidayRecords = appendHolidayRecords
+                    AsciiFilesHaveHeaderDescriptionLine = asciiFilesHaveHeaderDescriptionLine
+                    AsciiFilesHavePostProcessChar = asciiFilesHavePostProcessChar
+                    ExcelFile_UseXLSX_Format = excelFileUseXLSXFormat
+                }
         }
 
     member this.Write(sb: StringBuilder) =
-        [ wquoted <@ this.Name @>
-          wquoted <@ this.Directory @>
-          wbool <@ this.UseAlterBackAdjust @>
-          wbool <@ this.DeleteExpiringNFG @>
-          wbool <@ this.FillInCashPrice @>
-          wbool <@ this.IncludeSaturdays @>
-          wbool <@ this.RaiseNegBackAdjustSeries @>
-          wenumL "AggregateVolAs" this.AggregateAs.Volume
-          wenumL "AggregateOiAs" this.AggregateAs.OpenInterest
-          wenumL "AggregateCashAs" this.AggregateAs.Cash
-          wbool <@ this.ApplyCommodityAdjustments @>
-          wbool <@ this.ApplyStockSplitAdjustments @>
-          wbool <@ this.ApplyStockDividendAdjustments @>
-          wbool <@ this.PropStockAdjustments @>
-          wbool <@ this.PropStockVolumeAdjustments @>
-          wbool <@ this.Use2CharSymbol @>
-          wbool <@ this.Decimalize @>
-          wenum <@ this.CloseOutOfRangeAdjustmentMethod @>
-          wbool <@ this.ForceToTick @>
-          wbool <@ this.UseTradeableTick @>
-          wbool <@ this.CoverMutualFundHigh @>
-          wbool <@ this.AsciiFilesHaveHeaderLine @>
-          wbool <@ this.FileOutputIncludeHolidays @>
-          wbool <@ this.FileOutputUsePreviousData @>
-          wbool <@ this.FileOutputTreatHolidayByCloseOnly @>
-          wbool <@ this.FileOutputIncludeWeekends @>
-          wbool <@ this.FileOutputUsePreviousWeekdayData @>
-          wbool <@ this.FileOutputTreatWeekendByCloseOnly @>
-          wbool <@ this.UseCsinumInsteadOfSymbolForStocks @>
-          wbool <@ this.CsvFormColumns @>
-          wbool <@ this.CsvHasFinalLineFeed @>
-          wentity <@ this.AsciiColumnMask @> (Primitives.wlist (fun (x: ColumnMask) -> string x.ToPortfolio))
-          wentity <@ this.AsciiFileName @> (Primitives.wlist (fun (x: FileName) -> string x.ToPortfolio))
-          wbool <@ this.CSIMFormatUseContractVOI @>
-          wbool <@ this.CSIFormat999FilesPerDirectory @>
-          wbool <@ this.CSICopyContractVOIToTotal @>
-          wbool <@ this.CSICopyTotalVOIToContract @>
-          wint <@ this.CSIFormatExtendedRecordCount @>
-          wbool <@ this.AsciiFilesEndInPrn @>
-          wbool <@ this.AsciiFilesEndInTxt @>
-          wbool <@ this.AutoUpdate @>
-          wenum <@ this.CSIMFormatCascadeMethod @>
-          wenum <@ this.CSIFormatCascadeMethod @>
-          wbool <@ this.AggregateDateAsLastRecord @>
-          wenum <@ this.AggregateDayOfWeekAs @>
+        [
+            wquoted <@ this.Name @>
+            wquoted <@ this.Directory @>
+            wbool <@ this.UseAlterBackAdjust @>
+            wbool <@ this.DeleteExpiringNFG @>
+            wbool <@ this.FillInCashPrice @>
+            wbool <@ this.IncludeSaturdays @>
+            wbool <@ this.RaiseNegBackAdjustSeries @>
+            wenumL "AggregateVolAs" this.AggregateAs.Volume
+            wenumL "AggregateOiAs" this.AggregateAs.OpenInterest
+            wenumL "AggregateCashAs" this.AggregateAs.Cash
+            wbool <@ this.ApplyCommodityAdjustments @>
+            wbool <@ this.ApplyStockSplitAdjustments @>
+            wbool <@ this.ApplyStockDividendAdjustments @>
+            wbool <@ this.PropStockAdjustments @>
+            wbool <@ this.PropStockVolumeAdjustments @>
+            wbool <@ this.Use2CharSymbol @>
+            wbool <@ this.Decimalize @>
+            wenum <@ this.CloseOutOfRangeAdjustmentMethod @>
+            wbool <@ this.ForceToTick @>
+            wbool <@ this.UseTradeableTick @>
+            wbool <@ this.CoverMutualFundHigh @>
+            wbool <@ this.AsciiFilesHaveHeaderLine @>
+            wbool <@ this.FileOutputIncludeHolidays @>
+            wbool <@ this.FileOutputUsePreviousData @>
+            wbool <@ this.FileOutputTreatHolidayByCloseOnly @>
+            wbool <@ this.FileOutputIncludeWeekends @>
+            wbool <@ this.FileOutputUsePreviousWeekdayData @>
+            wbool <@ this.FileOutputTreatWeekendByCloseOnly @>
+            wbool <@ this.UseCsinumInsteadOfSymbolForStocks @>
+            wbool <@ this.CsvFormColumns @>
+            wbool <@ this.CsvHasFinalLineFeed @>
+            wentity <@ this.AsciiColumnMask @> (Primitives.wlist (fun (x: ColumnMask) -> string x.ToPortfolio))
+            wentity <@ this.AsciiFileName @> (Primitives.wlist (fun (x: FileName) -> string x.ToPortfolio))
+            wbool <@ this.CSIMFormatUseContractVOI @>
+            wbool <@ this.CSIFormat999FilesPerDirectory @>
+            wbool <@ this.CSICopyContractVOIToTotal @>
+            wbool <@ this.CSICopyTotalVOIToContract @>
+            wint <@ this.CSIFormatExtendedRecordCount @>
+            wbool <@ this.AsciiFilesEndInPrn @>
+            wbool <@ this.AsciiFilesEndInTxt @>
+            wbool <@ this.AutoUpdate @>
+            wenum <@ this.CSIMFormatCascadeMethod @>
+            wenum <@ this.CSIFormatCascadeMethod @>
+            wbool <@ this.AggregateDateAsLastRecord @>
+            wenum <@ this.AggregateDayOfWeekAs @>
 
-          wbool <@ this.AsciiFile_DisplayDecimalsWithMaximalPrecision @>
+            wbool <@ this.AsciiFile_DisplayDecimalsWithMaximalPrecision @>
 
-          wbool <@ this.SkipTotalVolumeAndTotalOpenInterest @>
-          wentity <@ this.VendorAssociation @> (fun x ->
-              x |> Option.map _.ToPortfolio |> Option.defaultValue "\"None\"")
-          wint <@ this.MaximumFilledHolidayGapSize @>
-          wbool <@ this.ReuseCSICSIMSlot @>
-          wbool <@ this.RaiseHighPriceByOneTickOnFlatDays @>
-          wdateOnlyOption <@ this.CustomStartDate @>
-          wdateOnlyOption <@ this.CustomStopDate @>
-          wint <@ this.DateFormat @>
-          wint <@ this.DateFormatSeparator @>
-          wquoted <@ this.GenericContractNames @>
-          wdateOnlyOption <@ this.CustomYears @>
-          wbool <@ this.AsciiFile_UseQuotes @>
-          wbool <@ this.ApplySplitOnDateAfterReport @>
-          wbool <@ this.ApplyDividendOnDateAfterReport @>
-          wbool <@ this.ExcelFile_UseDateFormat @>
-          wbool <@ this.AutoCorrect @>
-          wbool <@ this.TransferFloorOpenToElectronic @>
+            wbool <@ this.SkipTotalVolumeAndTotalOpenInterest @>
+            wentity <@ this.VendorAssociation @> (fun x ->
+                x |> Option.map _.ToPortfolio |> Option.defaultValue "\"None\"")
+            wint <@ this.MaximumFilledHolidayGapSize @>
+            wbool <@ this.ReuseCSICSIMSlot @>
+            wbool <@ this.RaiseHighPriceByOneTickOnFlatDays @>
+            wdateOnlyOption <@ this.CustomStartDate @>
+            wdateOnlyOption <@ this.CustomStopDate @>
+            wint <@ this.DateFormat @>
+            wint <@ this.DateFormatSeparator @>
+            wquoted <@ this.GenericContractNames @>
+            wdateOnlyOption <@ this.CustomYears @>
+            wbool <@ this.AsciiFile_UseQuotes @>
+            wbool <@ this.ApplySplitOnDateAfterReport @>
+            wbool <@ this.ApplyDividendOnDateAfterReport @>
+            wbool <@ this.ExcelFile_UseDateFormat @>
+            wbool <@ this.AutoCorrect @>
+            wbool <@ this.TransferFloorOpenToElectronic @>
 
-          wbool <@ this.ApplyCommodityAdjustmentsToUnadjustedClose @>
+            wbool <@ this.ApplyCommodityAdjustmentsToUnadjustedClose @>
 
-          wint <@ this.FractionalDelineator @>
-          wbool <@ this.UseSymbolLinks @>
-          wbool <@ this.AggregateDateAsLastDayOfPeriod @>
-          wint <@ this.CurrencySelection @>
-          wbool <@ this.FillInLastPrice @>
-          wbool <@ this.IsActivePortfolio @>
-          wbool <@ this.UseCSIExtendedFilenames @>
-          wbool <@ this.ExcelFile_UseExpiryDateFormat @>
-          wbool <@ this.TradeStationCompatible @>
-          wbool <@ this.DeleteDroppedIndexFiles @>
-          wbool <@ this.UseSpotPrice @>
-          wbool <@ this.CSIMFormatAddContinuousDataSeriesName @>
-          wbool <@ this.IncludeSundays @>
-          wbool <@ this.ReverseOrderExportData @>
-          wbool <@ this.AppendAggregateFiles @>
-          wint <@ this.CSI_CSIM_Metastock_HandleHolidayAs @>
-          wbool <@ this.MultiplyVolumeLots @>
-          wbool <@ this.UseExchangeSymbol @>
-          wbool <@ this.ActivelyManageDaily @>
-          wbool <@ this.AggregateLastDateAsAvailable @>
-          wbool <@ this.SkipCashDyDm @>
-          wbool <@ this.UseStandardASCII @>
-          wbool <@ this.UseStockInfoFile @>
+            wint <@ this.FractionalDelineator @>
+            wbool <@ this.UseSymbolLinks @>
+            wbool <@ this.AggregateDateAsLastDayOfPeriod @>
+            wint <@ this.CurrencySelection @>
+            wbool <@ this.FillInLastPrice @>
+            wbool <@ this.IsActivePortfolio @>
+            wbool <@ this.UseCSIExtendedFilenames @>
+            wbool <@ this.ExcelFile_UseExpiryDateFormat @>
+            wbool <@ this.TradeStationCompatible @>
+            wbool <@ this.DeleteDroppedIndexFiles @>
+            wbool <@ this.UseSpotPrice @>
+            wbool <@ this.CSIMFormatAddContinuousDataSeriesName @>
+            wbool <@ this.IncludeSundays @>
+            wbool <@ this.ReverseOrderExportData @>
+            wbool <@ this.AppendAggregateFiles @>
+            wint <@ this.CSI_CSIM_Metastock_HandleHolidayAs @>
+            wbool <@ this.MultiplyVolumeLots @>
+            wbool <@ this.UseExchangeSymbol @>
+            wbool <@ this.ActivelyManageDaily @>
+            wbool <@ this.AggregateLastDateAsAvailable @>
+            wbool <@ this.SkipCashDyDm @>
+            wbool <@ this.UseStandardASCII @>
+            wbool <@ this.UseStockInfoFile @>
 
-          wentity <@ this.InclusionList @> (Option.defaultValue "\"\"")
-          wentity <@ this.ExclusionList @> (Option.defaultValue "\"\"")
+            wentity <@ this.InclusionList @> (Option.defaultValue "\"\"")
+            wentity <@ this.ExclusionList @> (Option.defaultValue "\"\"")
 
-          wbool <@ this.FillInPutCallRatios @>
-          wint <@ this.MinMetricHistoryID @>
-          wdateOnlyOption <@ this.CustomTradingDays @>
-          wbool <@ this.AsciiFilesHaveMarketSpecFile @>
-          wbool <@ this.AggregateDateAsLastTradingDayOfPeriod @>
-          wbool <@ this.AsciiFilesEndInTSV @>
-          wbool <@ this.UseUpperCaseExtension @>
-          wbool <@ this.RestrictSpecialStockColumns @>
-          wbool <@ this.SkipExcelCorrections @>
-          wint <@ this.QuarterlyMonthsIndex @>
-          wint <@ this.SemiannualMonthsIndex @>
-          wint <@ this.YearlyMonthIndex @>
-          wbool <@ this.Use3CharSymbol @>
-          wbool <@ this.AppendHolidayRecords @>
-          wbool <@ this.AsciiFilesHaveHeaderDescriptionLine @>
-          wbool <@ this.AsciiFilesHavePostProcessChar @>
-          wbool <@ this.ExcelFile_UseXLSX_Format @> ]
+            wbool <@ this.FillInPutCallRatios @>
+            wint <@ this.MinMetricHistoryID @>
+            wdateOnlyOption <@ this.CustomTradingDays @>
+            wbool <@ this.AsciiFilesHaveMarketSpecFile @>
+            wbool <@ this.AggregateDateAsLastTradingDayOfPeriod @>
+            wbool <@ this.AsciiFilesEndInTSV @>
+            wbool <@ this.UseUpperCaseExtension @>
+            wbool <@ this.RestrictSpecialStockColumns @>
+            wbool <@ this.SkipExcelCorrections @>
+            wint <@ this.QuarterlyMonthsIndex @>
+            wint <@ this.SemiannualMonthsIndex @>
+            wint <@ this.YearlyMonthIndex @>
+            wbool <@ this.Use3CharSymbol @>
+            wbool <@ this.AppendHolidayRecords @>
+            wbool <@ this.AsciiFilesHaveHeaderDescriptionLine @>
+            wbool <@ this.AsciiFilesHavePostProcessChar @>
+            wbool <@ this.ExcelFile_UseXLSX_Format @>
+        ]
         |> List.fold
             (fun (sb: StringBuilder) -> sb.AppendLine)
             (sb.AppendLine("newportnewportnewportnewportnewportnewport"))
